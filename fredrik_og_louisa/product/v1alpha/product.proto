@@ -7,6 +7,7 @@ package fredrik_og_louisa.product.v1alpha;
 import "fredrik_og_louisa/decimal.proto";
 import "fredrik_og_louisa/money.proto";
 import "fredrik_og_louisa/time/date.proto";
+import "google/protobuf/timestamp.proto";
 
 service ProductService {
   rpc ListProducts(ListProductsRequest) returns (stream Product);
@@ -117,6 +118,10 @@ message ProductBalance {
   optional time.Date last_ordered_date = 5;
   // Last date a procurement order was received for this product
   optional time.Date last_received_date = 6;
+  // When the balance last changed
+  google.protobuf.Timestamp changed_at = 7;
+  // When the balance was last confirmed to be current, whether or not it changed
+  optional google.protobuf.Timestamp synced_at = 8;
 }
 
 // A product and one of its testers.
