@@ -30,6 +30,8 @@ message Product {
   XyzClass xyz_class = 21;
   string name = 2;
   Brand brand = 3;
+  // The supplier the product is normally bought from. Unset if the product has none.
+  optional Supplier supplier = 25;
   Money sales_price = 4;
   Decimal sales_vat_rate = 5;
   Money cost_price = 6;
@@ -58,6 +60,11 @@ message Product {
 }
 
 message Brand {
+  string id = 1;
+  string name = 2;
+}
+
+message Supplier {
   string id = 1;
   string name = 2;
 }
