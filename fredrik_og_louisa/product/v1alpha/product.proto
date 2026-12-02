@@ -11,12 +11,22 @@ import "fredrik_og_louisa/time/date.proto";
 service ProductService {
   rpc ListProducts(ListProductsRequest) returns (stream Product);
   rpc ListProductBalances(ListProductBalancesRequest) returns (stream ProductBalance);
+  rpc ListTesterRelations(ListTesterRelationsRequest) returns (stream TesterRelation);
 }
 
 message ListProductsRequest {}
 
 message ListProductBalancesRequest {
   string warehouse_id = 1;
+}
+
+message ListTesterRelationsRequest {
+  // Only the relations of these products. Unset lists every relation.
+  optional SkuList skus = 1;
+}
+
+message SkuList {
+  repeated string skus = 1;
 }
 
 message Product {
@@ -102,6 +112,12 @@ message ProductBalance {
   optional time.Date last_ordered_date = 5;
   // Last date a procurement order was received for this product
   optional time.Date last_received_date = 6;
+}
+
+// A product and one of its testers.
+message TesterRelation {
+  string sku = 1;
+  string tester_sku = 2;
 }
 
 enum ProductStatus {
