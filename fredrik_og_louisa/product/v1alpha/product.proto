@@ -44,6 +44,12 @@ message Product {
   Decimal gross_weight_g = 10;
   // Volume in milliliters
   Decimal volume_ml = 11;
+  // Width in centimeters across the front of the product
+  Decimal width_cm = 22;
+  // Depth in centimeters from the front of the product to the back
+  Decimal depth_cm = 23;
+  // Height in centimeters
+  Decimal height_cm = 24;
   string color_name = 17;
 
   string product_page_url = 13;
