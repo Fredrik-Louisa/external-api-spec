@@ -39,6 +39,46 @@ message Promotion {
   time.Date valid_from = 4;
   // Last date the promotion is valid
   time.Date valid_to = 5;
+  // The ids of the stores the promotion applies in, as ListWarehouses identifies them.
+  repeated string warehouse_ids = 7;
+  // The promotion's type. Unset when the type isn't available for the promotion. The discount or
+  // price for each product is in ListPromotionLines. max_discounted_quantity, min_quantity and
+  // min_value don't say which products count toward them.
+  oneof type {
+    PercentageDiscount percentage_discount = 8;
+    PriceList price_list = 9;
+    DynamicPricing dynamic_pricing = 10;
+    PercentOnAtMostQuantity percent_on_at_most_quantity = 11;
+    BuyAtLeastQuantity buy_at_least_quantity = 12;
+    BuyForAtLeastValue buy_for_at_least_value = 13;
+  }
+}
+
+// A percentage off the promotion's products.
+message PercentageDiscount {}
+
+// A set price per product.
+message PriceList {}
+
+// A set price per product that follows the market price.
+message DynamicPricing {}
+
+// A percentage off, on at most max_discounted_quantity items in one purchase.
+message PercentOnAtMostQuantity {
+  // The most items in one purchase that get the discount.
+  uint32 max_discounted_quantity = 1;
+}
+
+// A percentage off once the customer buys at least min_quantity items.
+message BuyAtLeastQuantity {
+  // The fewest items the customer must buy for the discount to apply.
+  uint32 min_quantity = 1;
+}
+
+// A percentage off once the customer buys for at least min_value.
+message BuyForAtLeastValue {
+  // The least the customer must spend for the discount to apply.
+  Money min_value = 1;
 }
 
 enum PromotionStatus {
