@@ -12,6 +12,7 @@ service ProductService {
   rpc ListProducts(ListProductsRequest) returns (stream Product);
   rpc ListProductBalances(ListProductBalancesRequest) returns (stream ProductBalance);
   rpc ListTesterRelations(ListTesterRelationsRequest) returns (stream TesterRelation);
+  rpc ListWarehouseProducts(ListWarehouseProductsRequest) returns (stream WarehouseProduct);
 }
 
 message ListProductsRequest {}
@@ -27,6 +28,10 @@ message ListTesterRelationsRequest {
 
 message SkuList {
   repeated string skus = 1;
+}
+
+message ListWarehouseProductsRequest {
+  string warehouse_id = 1;
 }
 
 message Product {
@@ -118,6 +123,27 @@ message ProductBalance {
 message TesterRelation {
   string sku = 1;
   string tester_sku = 2;
+}
+
+// A product's data in one warehouse.
+message WarehouseProduct {
+  string sku = 1;
+  // The product's status in this warehouse
+  ProductStatus status = 2;
+  // The product's ABC class in this warehouse
+  AbcClass abc_class = 3;
+  // The product's XYZ class in this warehouse
+  XyzClass xyz_class = 4;
+  // Number of shelf facings the warehouse has for the product
+  optional uint32 facing_count = 5;
+  // The warehouse orders the product in multiples of this quantity
+  optional uint32 order_multiple = 6;
+  // Start of the warehouse's listing period for the product
+  optional time.Date listed_from = 7;
+  // End of the warehouse's listing period for the product
+  optional time.Date listed_until = 8;
+  // The supplier this warehouse buys the product from. Unset if the warehouse has none.
+  optional Supplier supplier = 9;
 }
 
 enum ProductStatus {
