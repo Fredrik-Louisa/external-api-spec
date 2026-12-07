@@ -45,4 +45,27 @@ message CustomerOrderLine {
   Money vat_amount = 7;
   Decimal vat_rate = 8;
   optional string promotion_id = 9;
+  // The reason recorded for the return. `RETURN_REASON_UNSPECIFIED` on sale lines and on returns
+  // with no reason.
+  ReturnReason return_reason = 10;
+}
+
+enum ReturnReason {
+  RETURN_REASON_UNSPECIFIED = 0;
+  // A Christmas return.
+  RETURN_REASON_CHRISTMAS = 1;
+  // The customer is allergic to the product.
+  RETURN_REASON_ALLERGY = 2;
+  // The store sold the customer the wrong product.
+  RETURN_REASON_WRONG_PRODUCT_SOLD = 3;
+  // The customer exchanged the product for another.
+  RETURN_REASON_EXCHANGE = 4;
+  // A complaint about a faulty product.
+  RETURN_REASON_COMPLAINT = 5;
+  // Corrects a line the cashier entered by mistake.
+  RETURN_REASON_INPUT_ERROR_CORRECTION = 6;
+  // A web shop order returned in a store.
+  RETURN_REASON_WEB_SHOP_ORDER = 7;
+  // The return has a reason this API doesn't list.
+  RETURN_REASON_OTHER = 8;
 }
