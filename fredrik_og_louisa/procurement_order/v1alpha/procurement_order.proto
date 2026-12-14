@@ -1,0 +1,70 @@
+// This API is currently EXPERIMENTAL and should be considered unstable. It may change at any point without notice.
+
+syntax = "proto3";
+
+package fredrik_og_louisa.procurement_order.v1alpha;
+
+import "fredrik_og_louisa/product/v1alpha/product.proto";
+import "fredrik_og_louisa/time/date.proto";
+
+service ProcurementOrderService {
+  // Stream the open procurement orders coming into a warehouse.
+  rpc ListProcurementOrders(ListProcurementOrdersRequest) returns (stream ProcurementOrder);
+}
+
+message ListProcurementOrdersRequest {
+  // The warehouse the goods come into. Must be a `Warehouse.id` that
+  // `WarehouseService.ListWarehouses` returns. An empty id is an invalid argument, and an id that
+  // ListWarehouses doesn't return is not found.
+  string warehouse_id = 1;
+}
+
+// An open order for goods coming into a warehouse, either from a supplier or as a transfer from
+// another warehouse. An order is listed until all its goods are received or the rest is cancelled.
+message ProcurementOrder {
+  // The order number printed on the papers that come with the goods. Its format isn't part of the
+  // API. Within one warehouse's orders, it is unique among orders with the same kind of source. Two
+  // orders from suppliers never share a number, even from different suppliers, and neither do two
+  // transfers, but an order from a supplier and a transfer can. An order from a supplier can also
+  // bring goods into several warehouses, and is then listed for each with the same `id`. Key an
+  // order on its `warehouse_id`, which `source` field is set, and its `id`.
+  string id = 1;
+  // The warehouse the goods come into. Matches `Warehouse.id` in `WarehouseService`.
+  string warehouse_id = 2;
+  // Where the goods come from. Unset for a kind of source that a later version of this API adds.
+  oneof source {
+    // The supplier the order is placed with.
+    product.v1alpha.Supplier supplier = 3;
+    // The warehouse a transfer comes from. Matches `Warehouse.id` in `WarehouseService`.
+    string sending_warehouse_id = 4;
+  }
+  // An order can have more than one line for the same SKU.
+  repeated ProcurementOrderLine lines = 5;
+}
+
+message ProcurementOrderLine {
+  string sku = 1;
+  // The quantity not yet received. Always above 0.
+  uint32 outstanding_quantity = 2;
+  // For an order from a supplier, the delivery date requested from the supplier, which the supplier
+  // hasn't necessarily confirmed. For a transfer, the date the receiving warehouse is to receive
+  // the goods. In the past when the order is late.
+  time.Date expected_date = 3;
+  // The stage reached by the least advanced part of what is still to come on the line.
+  ProcurementOrderLineStatus status = 4;
+}
+
+enum ProcurementOrderLineStatus {
+  // Never set on a listed line.
+  PROCUREMENT_ORDER_LINE_STATUS_UNSPECIFIED = 0;
+  // The order exists, but the sender hasn't confirmed it or started on it.
+  PROCUREMENT_ORDER_LINE_STATUS_ORDERED = 1;
+  // The supplier has confirmed the order. Only on orders from a supplier.
+  PROCUREMENT_ORDER_LINE_STATUS_CONFIRMED = 2;
+  // The sending warehouse has started on the order but hasn't sent the goods. Only on transfers.
+  PROCUREMENT_ORDER_LINE_STATUS_PICKING = 3;
+  // The sender has sent the goods or reported them as dispatched.
+  PROCUREMENT_ORDER_LINE_STATUS_SENT = 4;
+  // The line is at a stage none of the other values name.
+  PROCUREMENT_ORDER_LINE_STATUS_OTHER = 5;
+}
